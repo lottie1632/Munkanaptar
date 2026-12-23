@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="hu">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Saját műszaknaptár 2027</title>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --panel: #151f30;
+            --panel2: #1d2a3e;
+            --text: #eef3fb;
+            --muted: #9aabc1;
+            --line: #2b3a50;
+            --blue: #3987f6;
+            --purple: #a779f7;
+            --orange: #f0a33b;
+            --gray: #77869b;
+            --green: #38b887
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 15px system-ui, -apple-system, Segoe UI, sans-serif
+        }
+
+        header {
+            padding: 22px 16px 14px;
+            max-width: 980px;
+            margin: auto
+        }
+
+        h1 {
+            font-size: 22px;
+            margin: 0 0 5px
+        }
+
+        header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        main {
+            max-width: 980px;
+            margin: auto;
+            padding: 0 12px 40px
+        }
+
+        .tabs {
+            display: flex;
+            gap: 7px;
+            background: var(--panel);
+            padding: 5px;
+            border-radius: 13px;
+            margin: 8px 0 14px
+        }
+
+        button,
+        select,
+        input {
+            font: inherit
+        }
+
+        button {
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 13px;
+            background: var(--panel2);
+            color: var(--text);
+            cursor: pointer
+        }
+
+        .tabs button {
+            flex: 1;
+            background: transparent;
+            color: var(--muted);
+            font-size: 13px;
+            padding: 11px 5px
+        }
+
+        .tabs button.active {
+            background: #2b3d58;
+            color: white
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 13px
+        }
+
+        .topline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .topline h2 {
+            font-size: 18px;
+            margin: 0
+        }
+
+        .small {
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .today {
+            background: #122c32;
+            border: 1px solid #245d57;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 13px
+        }
+
+        .today strong {
+            color: #74dfbd
+        }
+
+        .legend {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 12px 0 4px;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 5px
+        }
+
+        .monthgrid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 9px;
+            margin-top: 12px
+        }
+
+        .monthtile {
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px;
+            min-height: 84px;
+            text-align: left
+        }
+
+        .monthtile b {
+            display: block;
+            margin-bottom: 7px
+        }
+
+        .mini {
+            display: flex;
+            gap: 3px;
+            flex-wrap: wrap
+        }
+
+        .mini i {
+            width: 7px;
+            height: 7px;
+            border-radius: 2px;
+            display: block
+        }
+
+        .week,
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 5px
+        }
+
+        .week div {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            padding: 7px 0
+        }
+
+        .day {
+            min-height: 58px;
+            padding: 5px 2px;
+            border-radius: 9px;
+            text-align: center;
+            border: 1px solid transparent;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 3px;
+            font-size: 12px
+        }
+
+        .day .num {
+            font-size: 13px;
+            font-weight: 700
+        }
+
+        .day .code {
+            font-size: 10px;
+            font-weight: 700
+        }
+
+        .day.empty {
+            background: transparent
+        }
+
+        .day.work {
+            background: var(--panel2);
+            border-color: var(--line)
+        }
+
+        .day.N {
+            border-bottom: 3px solid var(--blue)
+        }
+
+        .day.E {
+            border-bottom: 3px solid var(--purple)
+        }
+
+        .day.D {
+            border-bottom: 3px solid var(--orange)
+        }
+
+        .day.P {
+            border-bottom: 3px solid var(--gray)
+        }
+
+        .day.SZ {
+            border-bottom: 3px solid var(--green)
+        }
+
+        .day.Mnap {
+            border-bottom: 3px solid #38b887;
+        }
+
+        .day.selected {
+            outline: 2px solid white
+        }
+
+        select,
+        input {
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 10px;
+            width: 100%
+        }
+
+        label {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin: 10px 0 5px
+        }
+
+        .formrow {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px
+        }
+
+        .stat {
+            background: var(--panel2);
+            padding: 13px;
+            border-radius: 12px
+        }
+
+        .stat strong {
+            font-size: 23px;
+            display: block
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .bar {
+            height: 9px;
+            background: #29384d;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 7px
+        }
+
+        .bar i {
+            display: block;
+            height: 100%
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px
+        }
+
+        .primary {
+            background: var(--blue)
+        }
+
+        .danger {
+            background: #71363c
+        }
+
+        .note {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        @media(min-width:650px) {
+            .monthgrid {
+                grid-template-columns: repeat(4, minmax(0, 1fr))
+            }
+
+            .stats {
+                grid-template-columns: repeat(4, minmax(0, 1fr))
+            }
+
+            .day {
+                min-height: 75px;
+                font-size: 14px
+            }
+
+            .day .num {
+                font-size: 15px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>🗓️ Saját műszaknaptár 2027</h1>
+        <p>Szerkeszthető beosztás · havi és éves statisztika</p>
+    </header>
+    <main>
+        <div class="today" id="todayBox"></div>
+        <nav class="tabs">
+            <button class="active" data-tab="year">Éves nézet</button><button data-tab="month">Havi
+                nézet</button><button data-tab="stats">Statisztika</button><button
+                data-tab="settings">Beállítások</button>
+        </nav>
+        <section id="yearView" class="panel">
+            <div class="topline">
+                <h2>2027 – teljes év</h2><span class="small">Hónap kiválasztásához koppints</span>
+            </div>
+            <div class="legend" id="legend"></div>
+            <div class="monthgrid" id="yearGrid"></div>
+        </section>
+        <section id="monthView" class="panel hidden">
+            <div class="topline"><button id="prev">‹</button>
+                <h2 id="monthTitle">Január 2027</h2><button id="next">›</button>
+            </div>
+            <div class="legend" id="legend2"></div>
+            <div class="week">
+                <div>H</div>
+                <div>K</div>
+                <div>Sze</div>
+                <div>Cs</div>
+                <div>P</div>
+                <div>Szo</div>
+                <div>V</div>
+            </div>
+            <div class="days" id="days"></div>
+            <div class="panel" style="margin:12px 0 0;background:#101a29">
+                <strong id="editTitle">Nap szerkesztése</strong>
+                <div class="formrow">
+                    <div><label>Műszak</label><select id="shift">
+                            <option value="N">Nappalos</option>
+                            <option value="E">Éjszakás</option>
+                            <option value="D">Délutános</option>
+                            <option value="P">Pihenő</option>
+                            <option value="SZ">Szabadság</option>
+                            <option value="B">Betegállomány</option>
+                            <option value="Mnap">M-nap</option>
+
+                        </select></div>
+                    <div><label>Munkaóra</label><input id="hours" type="number" min="0" max="24" step=".5"></div>
+                </div>
+                <label>Megjegyzés</label><input id="note" placeholder="Pl. túlóra, műszakcsere...">
+                <button class="primary" id="saveDay" style="margin-top:11px;width:100%">Változtatás mentése</button>
+            </div>
+        </section>
+        <section id="statsView" class="panel hidden">
+            <div class="topline">
+                <h2>Statisztika</h2><select id="statsMonth" style="max-width:160px">
+                    <option value="all">Teljes év</option>
+                </select>
+            </div>
+            <div class="stats" id="statsCards" style="margin-top:13px"></div>
+            <div id="breakdown" style="margin-top:15px"></div>
+        </section>
+        <section id="settingsView" class="panel hidden">
+            <h2 style="margin-top:0">Beállítások</h2>
+            <p class="note">Az alapbeosztás 2027. január 1-jén indul: 1–2. nappal, 3–4. pihenő, 5–8. éjszaka, 9. pihenő,
+                10–13. délután, 14. pihenő; ezután a megadott ciklus ismétlődik.</p>
+            <label>Alapértelmezett műszakhossz (óra)</label><input id="defaultHours" type="number" min="0" max="24"
+                step=".5" value="8">
+            <div class="actions"><button id="reset" class="danger">Alapbeosztás visszaállítása</button><button
+                    id="export">Adatok exportálása</button><button id="importBtn">Adatok importálása</button><input
+                    id="importFile" type="file" accept="application/json" class="hidden"></div>
+            <p class="note">A változtatások ezen a telefonon, a böngészőben mentődnek. Exportáld időnként az adatokat
+                biztonsági másolatként.</p>
+        </section>
+    </main>
+    <script>
+        const YEAR = 2027, months = ['Január', 'Február', 'Március', 'Április', 'Május', 'Június', 'Július', 'Augusztus', 'Szeptember', 'Október', 'November', 'December'];
+        const names = { N: 'Nappal', E: 'Éjszaka', D: 'Délután', P: 'Pihenő', SZ: 'Szabadság', B: 'Beteg', Mnap: 'M-nap' };
+        const colors = {
+            N: '#3987f6',
+            E: '#a779f7',
+            D: '#f0a33b',
+            P: '#77869b',
+            SZ: '#38b887',
+            B: '#e06a72',
+            Mnap: '#38b887'
+        };
+        const key = 'shiftCalendar2027_v1'; let data = JSON.parse(localStorage.getItem(key) || 'null'), currentMonth = 0, selected = 1, defaultHours = 8;
+        function base() {
+            let a = {}; let d = 1; function put(n, s) { for (let i = 0; i < n && d <= 365; i++, d++)a[d] = { s, h: (s === 'P' ? 0 : 8), note: '' }; }
+            put(2, 'N'); put(2, 'P'); put(4, 'E'); put(1, 'P'); put(4, 'D'); put(1, 'P');
+            while (d <= 365) { put(4, 'N'); put(2, 'P'); put(4, 'E'); put(1, 'P'); put(4, 'D'); put(1, 'P'); } return a;
+        }
+        if (!data) data = base();
+        function save() { localStorage.setItem(key, JSON.stringify(data)); renderAll(); }
+        function dateIndex(m, day) { return Math.floor((Date.UTC(YEAR, m, day) - Date.UTC(YEAR, 0, 1)) / 86400000) + 1 }
+        function get(i) { return data[i] || { s: 'P', h: 0, note: '' } }
+        function monthDays(m) { return new Date(YEAR, m + 1, 0).getDate() }
+        function mondayOffset(m) { return (new Date(YEAR, m, 1).getDay() + 6) % 7 }
+        function legend(id) { document.getElementById(id).innerHTML = Object.keys(names).map(k => `<span><i class="dot" style="background:${colors[k]}"></i>${names[k]}</span>`).join('') }
+        function switchTab(t) { document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));['year', 'month', 'stats', 'settings'].forEach(x => document.getElementById(x + 'View').classList.toggle('hidden', x !== t)); if (t === 'month') renderMonth(); if (t === 'stats') renderStats(); }
+        document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+        function openMonth(m) { currentMonth = m; switchTab('month'); }
+        function renderYear() { let out = ''; months.forEach((m, mi) => { let counts = { N: 0, E: 0, D: 0, P: 0, SZ: 0, B: 0 }; for (let d = 1; d <= monthDays(mi); d++)counts[get(dateIndex(mi, d)).s] = (counts[get(dateIndex(mi, d)).s] || 0) + 1; out += `<button class="monthtile" data-m="${mi}"><b>${m}</b><div class="mini">${Object.keys(counts).filter(k => counts[k]).map(k => `<i style="background:${colors[k]}" title="${names[k]}: ${counts[k]}"></i>`).join('')}</div><span class="small">${counts.N + counts.E + counts.D} munkanap · ${counts.P} pihenő</span></button>` }); document.getElementById('yearGrid').innerHTML = out; document.querySelectorAll('.monthtile').forEach(b => b.onclick = () => openMonth(+b.dataset.m)); }
+        function renderMonth() { document.getElementById('monthTitle').textContent = months[currentMonth] + ' 2027'; let out = ''; for (let i = 0; i < mondayOffset(currentMonth); i++)out += '<div class="day empty"></div>'; for (let d = 1; d <= monthDays(currentMonth); d++) { let x = get(dateIndex(currentMonth, d)); out += `<button class="day work ${x.s} ${selected === d ? 'selected' : ''}" data-d="${d}"><span class="num">${d}</span><span class="code">${x.s}</span></button>`; } document.getElementById('days').innerHTML = out; document.querySelectorAll('.day[data-d]').forEach(b => b.onclick = () => selectDay(+b.dataset.d)); selectForm(); }
+        function selectDay(d) { selected = d; renderMonth(); }
+        function selectForm() { let x = get(dateIndex(currentMonth, selected)); document.getElementById('editTitle').textContent = selected + '. ' + months[currentMonth]; document.getElementById('shift').value = x.s; document.getElementById('hours').value = x.h; document.getElementById('note').value = x.note || ''; }
+        document.getElementById('saveDay').onclick = () => { let i = dateIndex(currentMonth, selected); data[i] = { s: document.getElementById('shift').value, h: +document.getElementById('hours').value || 0, note: document.getElementById('note').value }; save(); };
+        document.getElementById('prev').onclick = () => { currentMonth = (currentMonth + 11) % 12; selected = 1; renderMonth(); }; document.getElementById('next').onclick = () => { currentMonth = (currentMonth + 1) % 12; selected = 1; renderMonth(); };
+        function calc(start, end) { let c = { N: 0, E: 0, D: 0, P: 0, SZ: 0, B: 0 }, hours = 0, work = 0; for (let i = start; i <= end; i++) { let x = get(i); c[x.s] = (c[x.s] || 0) + 1; hours += +x.h || 0; if (['N', 'E', 'D'].includes(x.s)) work++; } return { c, hours, work, days: end - start + 1 }; }
+        function renderStats() {
+            let sel = document.getElementById('statsMonth').value; let start = 1, end = 365, label = '2027'; if (sel !== 'all') { let m = +sel; start = dateIndex(m, 1); end = dateIndex(m, monthDays(m)); label = months[m] + ' 2027'; } let x = calc(start, end), cards = [
+                ['Ledolgozott nap', x.work],
+                ['Összes munkaóra', x.hours + ' óra'],
+                ['Pihenőnap', x.c.P],
+                ['Szabadság', x.c.SZ],
+                ['Nappalos', x.c.N],
+                ['Éjszakás', x.c.E],
+                ['Délutános', x.c.D],
+                ['Betegállomány', x.c.B],
+                ['M-nap', x.c.Mnap || 0]
+            ]; document.getElementById('statsCards').innerHTML = cards.map(a => `<div class="stat"><strong>${a[1]}</strong><span>${a[0]}</span></div>`).join(''); document.getElementById('breakdown').innerHTML = '<b>' + label + ' – műszakmegoszlás</b>' + Object.keys(names).map(k => `<div style="margin-top:10px"><div class="topline"><span>${names[k]}</span><span>${x.c[k] || 0} nap</span></div><div class="bar"><i style="width:${(x.c[k] || 0) / x.days * 100}%;background:${colors[k]}"></i></div></div>`).join('');
+        }
+        months.forEach((m, i) => document.getElementById('statsMonth').add(new Option(m, i))); document.getElementById('statsMonth').onchange = renderStats;
+        document.getElementById('defaultHours').onchange = e => defaultHours = +e.target.value || 8;
+        document.getElementById('reset').onclick = () => { if (confirm('Biztosan visszaállítod az egész 2027-es beosztást?')) { data = base(); save(); } };
+        document.getElementById('export').onclick = () => { let blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'muszaknaptar-2027-mentes.json'; a.click(); URL.revokeObjectURL(a.href); };
+        document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+        document.getElementById('importFile').onchange = async e => { try { let obj = JSON.parse(await e.target.files[0].text()); if (!obj || typeof obj !== 'object') throw 0; data = obj; save(); alert('Az adatok betöltése sikerült.'); } catch { alert('Nem sikerült beolvasni a mentést.'); } };
+        function renderToday() { let now = new Date(), box = document.getElementById('todayBox'); if (now.getFullYear() !== YEAR) { box.innerHTML = '<strong>2027-es naptár</strong><br><span class="small">A mai műszak kijelzése 2027-ben lesz aktív.</span>'; return; } let x = get(dateIndex(now.getMonth(), now.getDate())); box.innerHTML = `<strong>Mai műszakom</strong><div style="font-size:20px;font-weight:700;margin-top:3px">${names[x.s] || x.s}</div><span class="small">${now.getFullYear()}. ${now.getMonth() + 1}. ${now.getDate()}.</span>`; }
+        function renderAll() { renderYear(); renderMonth(); renderStats(); renderToday(); } legend('legend'); legend('legend2'); renderAll();
+    </script>
+</body>
+
+</html>
